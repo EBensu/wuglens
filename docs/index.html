@@ -1,0 +1,120 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self' 'unsafe-inline'; font-src 'self'; img-src 'self' data:; connect-src 'self'; base-uri 'none'; form-action 'none'">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>WugLens</title>
+<meta name="description" content="Invent a Turkish word and watch a small language model, running in this page, choose its suffixes.">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='6' fill='%2317309a'/%3E%3Cpath d='M7 24C7 6 25 6 25 24' fill='none' stroke='%235fe3da' stroke-width='5' stroke-linecap='round'/%3E%3C/svg%3E">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header class="hero">
+  <div class="bar"><b>WugLens</b><span><a href="https://github.com/EBensu/wuglens" data-tr="Kaynak kod">Source code</a><button id="lang" type="button" lang="tr">Türkçe</button></span></div>
+  <div class="intro">
+    <h1 data-tr="Var olmayan bir kelime yaz. Eklerini model seçsin.">Invent a Turkish word. The model picks its suffixes.</h1>
+    <p data-tr="Türkçede ekin ünlüsü, kelimenin son ünlüsüne uyar. Bu küçük dil modeline kural hiç söylenmedi; yalnızca cümle okudu. Şu anda senin tarayıcında çalışıyor.">In Turkish, a suffix changes its vowels to match the last vowel of the word. Nobody told this small language model the rule; it only read sentences. It is running in your browser now.</p>
+  </div>
+  <form id="ask">
+    <label for="word" data-tr="Kelimen">Your word</label>
+    <input id="word" maxlength="12" autocomplete="off" autocapitalize="off" spellcheck="false" lang="tr">
+    <button id="another" type="button" data-tr="Başka bir kelime">Another word</button>
+  </form>
+  <p id="note" role="status"></p>
+  <div class="stage">
+    <figure>
+      <svg id="arcs" role="img" aria-labelledby="arcsay"></svg>
+      <figcaption id="arcsay"></figcaption>
+      <div class="push">
+        <b data-tr="Modelin içindeki iki yönü it">Push two directions inside the model</b>
+        <div><span class="b" data-tr="kalın">back</span><input id="push" aria-label="back to front" type="range" min="-2" max="2" step="0.25" value="0" aria-describedby="pushsay"><span class="f" data-tr="ince">front</span></div>
+        <div><span data-tr="düz">unrounded</span><input id="round" aria-label="unrounded to rounded" type="range" min="-2" max="2" step="0.25" value="0" aria-describedby="pushsay"><span data-tr="yuvarlak">rounded</span></div>
+        <p id="pushsay"></p>
+      </div>
+      <label class="check"><input type="checkbox" id="hide"><span data-tr="Son ünlüyü modelden gizle">Hide the last vowel from the model</span></label>
+    </figure>
+    <div id="rows" role="radiogroup" aria-label="Suffix"></div>
+  </div>
+</header>
+
+<main>
+<section>
+  <h2 data-tr="İş, nereye bakacağını bilmekte">It is about knowing where to look</h2>
+  <div class="split">
+    <p id="gaptext"></p>
+    <figure><div class="chart" id="gap"></div></figure>
+  </div>
+</section>
+
+<section>
+  <h2 data-tr="Kural, okudukça ortaya çıkıyor">The rule appears with reading</h2>
+  <div class="split">
+    <p id="curvetext"></p>
+    <figure><div class="chart" id="curve"></div></figure>
+  </div>
+</section>
+
+<section>
+  <h2 data-tr="Hangi harfe bakıyor?">Which letter does it rely on?</h2>
+  <div class="split">
+    <p id="cuttext"></p>
+    <div id="cut" class="hbars"></div>
+  </div>
+</section>
+
+<section>
+  <h2 data-tr="Kuralı içeriden çevirmek">Turning the rule from the inside</h2>
+  <div class="split">
+    <p id="pushtext"></p>
+    <figure><div class="chart" id="dose"></div></figure>
+  </div>
+  <div class="split second">
+    <p id="squaretext"></p>
+    <div id="square" class="hbars"></div>
+  </div>
+</section>
+
+<section>
+  <h2 data-tr="İkinci kural yarım kalmış">A second rule, half learned</h2>
+  <div class="split">
+    <p id="softtext"></p>
+    <div id="soft" class="hbars"></div>
+  </div>
+</section>
+
+<section>
+  <h2 data-tr="Kelimeyi model uydursun">Let it invent the words</h2>
+  <div class="split">
+    <div>
+      <p id="inventtext"></p>
+      <form id="gen">
+        <label for="temp"><span data-tr="Cesaret">Boldness</span> <output id="tempv">1.0</output></label>
+        <input id="temp" type="range" min="0.8" max="1.4" step="0.1" value="1">
+        <button id="go" type="submit" data-tr="Yeni kelimeler uydur">Invent new words</button>
+      </form>
+    </div>
+    <div>
+      <div id="invented" lang="tr"></div>
+      <p class="small" data-tr="Bir kelimeye dokun, en üstte ekleri seçilsin. Kelimeler rastgele üretilir ve gerçek bir kelimeye ya da ada benzeyebilir.">Tap a word to try its suffixes at the top. Words are produced at random and may resemble real words or names.</p>
+    </div>
+  </div>
+</section>
+
+<section>
+  <h2 data-tr="Sayılar">The numbers</h2>
+  <div class="scroll"><table id="table"></table></div>
+  <p class="small" id="tablenote"></p>
+</section>
+</main>
+<footer>
+  <p data-tr="Eğitim metni: Common Voice'un Türkçe cümleleri (CC0). Yazı tipi: Gabarito (SIL OFL 1.1). Kod: tüm hakları saklıdır. Sayfa hiçbir yere veri göndermez.">Training text: Turkish sentences from Common Voice (CC0). Typeface: Gabarito (SIL OFL 1.1). Code: all rights reserved. This page sends nothing anywhere.</p>
+</footer>
+<script src="harmony.js"></script>
+<script src="engine.js"></script>
+<script src="results.js"></script>
+<script src="known.js"></script>
+<script src="model.js"></script>
+<script src="app.js"></script>
+</body>
+</html>

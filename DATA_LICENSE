@@ -1,0 +1,24 @@
+Data and third-party files
+==========================
+
+LICENSE covers the original code and documentation. The items below have their own terms.
+
+1. Training text (not stored in this repository; scripts/prepare_data.py downloads it)
+   Files:   server/data/tr/wiki.tr.txt, server/data/tr/sentence-collector.txt
+   Source:  https://github.com/common-voice/common-voice
+   Commit:  d932278097c36cfa59dba02834d1b20e1742356b
+   Licence: CC0 1.0 Universal, as stated in server/data/LICENSE and the README there.
+            https://creativecommons.org/publicdomain/zero/1.0/
+   Note:    wiki.tr.txt was sampled from Turkish Wikipedia by the Common Voice project,
+            which publishes the sentences under CC0. A third file in that folder,
+            setimes.txt, comes from another corpus and is not used here.
+
+2. Model weights (docs/model.js)
+   Trained by this project on the text above. Copyright (c) 2026 EBensu.
+   All rights reserved, on the same terms as LICENSE: viewing only, no permission
+   to copy, modify, redistribute or reuse.
+
+3. Typeface (docs/fonts/*.woff2)
+   Gabarito, Copyright 2023 The Gabarito Project Authors
+   (https://github.com/naipefoundry/gabarito)
+   Licence: SIL Open Font License 1.1, full text in docs/fonts/OFL.txt
